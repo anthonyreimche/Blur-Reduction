@@ -7,7 +7,7 @@
 
 import { TITLE, commit, read, write } from "./edit";
 import { DEFAULT_PARAMS, KINDS, RANGES, type Kind, type NumericKey, type Params } from "./model";
-import { LABELS, PANEL_LABELS } from "./params";
+import { LABELS, PANEL_LABELS, shownValue } from "./params";
 import { React, api } from "./rt";
 import { armTrace, disarmTrace, forgetTrace, useTracingFor } from "./Trace";
 
@@ -20,6 +20,10 @@ const KIND_HINTS: Record<Kind, string> = {
   gaussian: "A soft, even blur, as from a weak lens or a soft filter",
 };
 
+const SLIDER_TIPS: Partial<Record<NumericKey, string>> = {
+  suppression: "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail",
+};
+
 const OWN_CONTROLS: Record<Kind, NumericKey[]> = {
   motion: ["streakLength", "streakAngle"],
   focus: ["focusRadius"],
@@ -29,7 +33,7 @@ const SHARED: NumericKey[] = ["iterations", "suppression", "amount"];
 
 export function BlurPanel() {
   const { Slider } = api.components;
-  const { Button, SegmentedControl, Stack, Toggle } = api.ui;
+  const { Button, Section, SegmentedControl, Stack, Toggle } = api.ui;
   const scope = api.develop.useParamScope();
   const held = api.develop.useCanvasToolHeld();
   const p = read(scope);
@@ -49,7 +53,8 @@ export function BlurPanel() {
       <Slider
         key={key}
         label={PANEL_LABELS[key] ?? LABELS[key]}
-        value={p[key]}
+        title={SLIDER_TIPS[key]}
+        value={shownValue(key, p[key])}
         min={range.min}
         max={range.max}
         step={range.step}
@@ -65,34 +70,37 @@ export function BlurPanel() {
     commit(scope, what);
   };
 
+  // The heading sits 4 below the rows above it, as Detail's section headings do.
   return (
-    <Stack gap={6} style={{ padding: 8 }}>
-      <Toggle checked={p.on} label={LABELS.on} onChange={(on) => set({ on }, `${on ? "on" : "off"}`)} />
-      <div title={KIND_HINTS[p.kind]}>
+    <Stack gap={4} style={maskId === null ? { padding: 12 } : undefined}>
+      <Stack gap={6}>
+        <Toggle checked={p.on} label={LABELS.on} onChange={(on) => set({ on }, `${on ? "on" : "off"}`)} />
         <SegmentedControl
           size="sm"
           value={p.kind}
-          options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] }))}
+          options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k], title: KIND_HINTS[k] }))}
           onChange={(v) => {
             const kind = KINDS.find((k) => k === v) ?? "motion";
             if (kind !== "motion") disarmTrace(maskId);
             set({ kind }, `${KIND_LABELS[kind].toLowerCase()} blur`);
           }}
         />
-      </div>
-      {OWN_CONTROLS[p.kind].map(slider)}
-      {p.kind === "motion" ? (
-        <Button
-          size="sm"
-          variant="secondary"
-          active={tracing}
-          title="Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels."
-          onClick={() => (tracing ? disarmTrace(maskId) : armTrace(scope))}
-        >
-          Trace streak
-        </Button>
-      ) : null}
-      {SHARED.map(slider)}
+        <Stack gap={2}>{OWN_CONTROLS[p.kind].map(slider)}</Stack>
+        {p.kind === "motion" ? (
+          <Button
+            size="sm"
+            variant="secondary"
+            active={tracing}
+            title="Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels."
+            onClick={() => (tracing ? disarmTrace(maskId) : armTrace(scope))}
+          >
+            Trace streak
+          </Button>
+        ) : null}
+      </Stack>
+      <Section title="Restoration">
+        <Stack gap={2}>{SHARED.map(slider)}</Stack>
+      </Section>
     </Stack>
   );
 }

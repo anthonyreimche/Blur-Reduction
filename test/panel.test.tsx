@@ -1,9 +1,9 @@
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { activate, deactivate } from "../src/index";
-import { DEFAULT_PARAMS, drawCount } from "../src/model";
+import { DEFAULT_PARAMS } from "../src/model";
 import { BlurPanel } from "../src/Panel";
-import { bagPatch, qualified } from "../src/params";
+import { STAGE_ID, bagPatch, qualified } from "../src/params";
 import { React } from "../src/rt";
 import { fakeApi, MaskContext } from "./support/fake-api";
 
@@ -33,10 +33,13 @@ afterEach(() => {
 
 const on = bagPatch({ ...DEFAULT_PARAMS, on: true });
 
+/** Characters core's Slider label column (80 px of 11 px type) holds on one line. */
+const LABEL_ROOM = 11;
+
 describe("the panel", () => {
   it("shows Motion's controls, a trace button and the shared ones", () => {
     const { labels, view } = setup();
-    expect(labels()).toEqual(["Length", "Angle", "Iterations", "Noise suppression", "Amount"]);
+    expect(labels()).toEqual(["Length", "Angle", "Iterations", "Suppression", "Amount"]);
     expect([...view.container.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Motion", "Focus", "Gaussian", "Trace streak"]);
     expect(view.container.querySelector("label")?.textContent).toBe("Enabled");
   });
@@ -49,11 +52,73 @@ describe("the panel", () => {
     expect(slider("Amount")).toMatchObject({ value: 100, min: 0, max: 100 });
   });
 
-  it("switches on in one undo step, and only then draws", () => {
+  it("gives each blur its own tooltip", () => {
+    const { button, view } = setup(bagPatch({ ...DEFAULT_PARAMS, kind: "motion" }));
+    expect(button("Motion").getAttribute("title")).toMatch(/streak/);
+    expect(button("Focus").getAttribute("title")).toMatch(/out of focus/);
+    expect(button("Gaussian").getAttribute("title")).toMatch(/soft, even blur/);
+    expect(view.container.querySelector("[role=radiogroup]")?.parentElement?.getAttribute("title")).toBeNull();
+  });
+
+  it("groups the sliders tightly, as the core panels do", () => {
+    const { view } = setup();
+    const groups = [...view.container.querySelectorAll("[data-stack]")].filter((el) => el.querySelector(":scope > [data-slider]"));
+    expect(groups.map((g) => g.getAttribute("data-gap"))).toEqual(["2", "2"]);
+    expect(groups.map((g) => g.querySelectorAll(":scope > [data-slider]").length)).toEqual([2, 3]);
+  });
+
+  it("pads its body as the core panels in the dock do, and adds nothing to a mask's inset", () => {
+    const { view } = setup();
+    expect((view.container.firstElementChild as HTMLElement).style.padding).toBe("12px");
+    const rig = fakeApi();
+    rig.setMasks([{ id: "m1", bag: on }]);
+    activate(rig.api);
+    const mask = render(
+      <MaskContext.Provider value="m1">
+        <BlurPanel />
+      </MaskContext.Provider>,
+    );
+    expect((mask.container.firstElementChild as HTMLElement).style.padding).toBe("");
+  });
+
+  it("keeps every slider label short enough for core's label column, naming the rest in a tooltip", () => {
+    const { labels, slider } = setup();
+    expect(labels().filter((l) => l.length > LABEL_ROOM)).toEqual([]);
+    expect(slider("Suppression").title).toMatch(/^Noise suppression/);
+  });
+
+  it.each(["motion", "focus", "gaussian"] as const)("heads the shared sliders as a section, so no bare gap splits the %s blur's rows", (kind) => {
+    const { view } = setup(bagPatch({ ...DEFAULT_PARAMS, kind }));
+    const section = view.container.querySelector("[data-section]");
+    expect(section?.querySelector("h3")?.textContent).toBe("Restoration");
+    const top = section?.previousElementSibling;
+    const sliderGroups = [...(top?.children ?? [])].filter((el) => el.matches("[data-stack]") && el.querySelector("[data-slider]"));
+    expect(sliderGroups).toHaveLength(1);
+  });
+
+  it.each(["motion", "focus", "gaussian"] as const)("spaces the %s blur's Restoration heading as Detail spaces its section headings", (kind) => {
+    const { view } = setup(bagPatch({ ...DEFAULT_PARAMS, kind }));
+    const outer = view.container.firstElementChild as HTMLElement;
+    const section = view.container.querySelector("[data-section]");
+    expect(section?.parentElement).toBe(outer);
+    expect(outer.getAttribute("data-gap")).toBe("4");
+    const top = section?.previousElementSibling;
+    expect(top?.matches("[data-stack]")).toBe(true);
+    expect(top?.getAttribute("data-gap")).toBe("6");
+    expect(top?.querySelector(":scope > label")?.textContent).toBe("Enabled");
+  });
+
+  it("shows a stored value snapped to its slider's step", () => {
+    const { slider } = setup(bagPatch({ ...DEFAULT_PARAMS, streakLength: 12.26, streakAngle: -45.26 }));
+    expect(slider("Length").value).toBe(12.5);
+    expect(slider("Angle").value).toBe(-45.5);
+  });
+
+  it("switches on in one undo step", () => {
     const { rig, toggle } = setup();
     act(() => void fireEvent.click(toggle()));
     expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[qualified("draws")]).toBe(drawCount({ ...DEFAULT_PARAMS, on: true }));
+    expect(rig.params()[`${STAGE_ID}.draws`]).toBeUndefined();
     expect(rig.commits).toEqual(["Blur Reduction: on"]);
   });
 
@@ -61,20 +126,19 @@ describe("the panel", () => {
     const { rig, button, labels } = setup(on);
     act(() => void fireEvent.click(button("Focus")));
     expect(rig.params()[qualified("kind")]).toBe(1);
-    expect(rig.params()[qualified("draws")]).toBe(drawCount({ ...DEFAULT_PARAMS, on: true, kind: "focus" }));
-    expect(labels()).toEqual(["Radius", "Iterations", "Noise suppression", "Amount"]);
+    expect(labels()).toEqual(["Radius", "Iterations", "Suppression", "Amount"]);
     expect(rig.commits).toEqual(["Blur Reduction: focus blur"]);
     act(() => void fireEvent.click(button("Gaussian")));
     expect(rig.params()[qualified("kind")]).toBe(2);
     expect(rig.commits.at(-1)).toBe("Blur Reduction: gaussian blur");
   });
 
-  it("writes a drag live with its draw count and commits on release", () => {
+  it("writes a drag live and commits on release", () => {
     const { rig, slider } = setup(on);
     act(() => slider("Length").onChange(25));
     act(() => slider("Length").onChange(30));
     expect(rig.params()[qualified("streakLength")]).toBe(30);
-    expect(rig.params()[qualified("draws")]).toBe(drawCount({ ...DEFAULT_PARAMS, on: true, streakLength: 30 }));
+    expect(rig.params()[`${STAGE_ID}.draws`]).toBeUndefined();
     expect(rig.commits).toEqual([]);
     act(() => slider("Length").onCommit?.());
     expect(rig.commits).toEqual(["Blur Reduction: length"]);
@@ -119,7 +183,6 @@ describe("tracing a streak", () => {
     expect(rig.params()[qualified("kind")]).toBe(0);
     expect(rig.params()[qualified("streakLength")]).toBe(Math.round(Math.hypot(60, 60) * 2) / 2);
     expect(rig.params()[qualified("streakAngle")]).toBe(45);
-    expect(rig.params()[qualified("draws")]).toBeGreaterThan(0);
     expect(rig.commits).toEqual(["Blur Reduction: trace streak"]);
     expect(rig.tool()).toBeNull();
   });

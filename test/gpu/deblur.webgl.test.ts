@@ -2,7 +2,7 @@
 // this file into a SafeLight checkout and runs it under its headless
 // Chromium + SwiftShader rig). What the CPU suite cannot check:
 //  • the four-channel pass compiles with the host's namespacing, runs the
-//    bag's draw count and copies past its schedule, and an idle edit leaves
+//    derived draw count and copies past its schedule, and an idle edit leaves
 //    the frame as it was;
 //  • every blur (motion along and across the axes, focus, Gaussian, total
 //    variation on and off) lands on the CPU model's result within what this
@@ -15,6 +15,7 @@ import { DEFAULT_PARAMS, applyDelta, blurLuminance, drawCount, luminance, runPas
 import { bagPatch, resetPatch } from "@br/params";
 import { deblurStage } from "@br/stage";
 import { CURRENT_PROCESS_VERSION } from "@/catalog/process-version";
+import { derivedUniformEntries } from "@/rendering/stage-derived-uniforms";
 import { OPEN_PROBE, floatImage, identityParams, withRenderer, type FloatImage } from "@/rendering/webgl/webgl.test-support";
 
 const W = 96;
@@ -64,12 +65,13 @@ function render(image: FloatImage, bags: Record<string, Record<string, unknown>>
   const frames: Frames = {};
   let width = 0;
   let height = 0;
-  withRenderer({ stages: [deblurStage()], pipeline: OPEN_PROBE }, (renderer) => {
+  const stages = [deblurStage()];
+  withRenderer({ stages, pipeline: OPEN_PROBE }, (renderer) => {
     if (maxEdge) renderer.setImage(image, maxEdge);
     else renderer.setImage(image);
     renderer.setParams(identityParams({ processVersion: CURRENT_PROCESS_VERSION }));
     for (const [name, bag] of Object.entries(bags)) {
-      renderer.setContributedParams(bag);
+      renderer.setContributedParams({ ...bag, ...derivedUniformEntries(stages, [], bag) });
       const frame = renderer.readFloatFrame("pre-output", Infinity, AS_DRAWN);
       if (!frame) throw new Error(`no frame for ${name}`);
       frames[name] = frame.data;

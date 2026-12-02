@@ -5,8 +5,8 @@
 // every tone mapping.
 
 import { INLINE_GLSL, PASS_GLSL, PASS_HELPERS, REGION_GLSL } from "./glsl";
-import { DEFAULT_PARAMS, KINDS, MAX_DRAWS, RANGES } from "./model";
-import { DRAWS_KEY, EDIT_KEYS, LABELS, PASS_KEYS, STAGE_ID, bagValue, type EditKey } from "./params";
+import { DEFAULT_PARAMS, KINDS, MAX_DRAWS, RANGES, drawCount } from "./model";
+import { DRAWS_KEY, EDIT_KEYS, LABELS, PASS_KEYS, STAGE_ID, bagValue, uniformParams, type EditKey } from "./params";
 import type { ProcessingStageContribution, UniformDeclaration } from "./safelight";
 
 export const PRIORITY = 20;
@@ -18,7 +18,8 @@ const edit = (key: EditKey): UniformDeclaration => {
   return { ...base, glslType: "float", range: { ...RANGES[key] } };
 };
 
-const DRAWS: UniformDeclaration = { key: DRAWS_KEY, glslType: "int", default: 0 };
+/** 0 while the edit changes nothing, so an untouched photo never runs the pass. */
+const DRAWS: UniformDeclaration = { key: DRAWS_KEY, glslType: "int", default: 0, derived: true };
 
 export function deblurStage(): ProcessingStageContribution {
   return {
@@ -40,6 +41,7 @@ export function deblurStage(): ProcessingStageContribution {
         uniforms: PASS_KEYS.map(edit),
       },
     ],
+    deriveUniforms: (values) => ({ [DRAWS_KEY]: drawCount(uniformParams(values)) }),
     dormantWhen: { [DRAWS_KEY]: 0 },
     mask: { maskable: true },
   };

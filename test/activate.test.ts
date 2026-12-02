@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PANEL_ID, activate, deactivate } from "../src/index";
-import { DEFAULT_PARAMS, drawCount } from "../src/model";
+import { DEFAULT_PARAMS } from "../src/model";
 import { STAGE_ID, qualified } from "../src/params";
 import { fakeApi } from "./support/fake-api";
 
@@ -10,8 +10,8 @@ describe("activate", () => {
     activate(rig.api);
     expect(rig.stages.map((s) => s.id)).toEqual([STAGE_ID]);
     expect(rig.panels.map((p) => [p.id, p.title])).toEqual([[PANEL_ID, "Blur Reduction"]]);
-    expect(rig.panels[0].mask?.owns).toContain(qualified("draws"));
     expect(rig.panels[0].mask?.owns).toContain(qualified("streakAngle"));
+    expect(rig.panels[0].mask?.owns).not.toContain(`${STAGE_ID}.draws`);
     deactivate();
   });
 
@@ -21,26 +21,20 @@ describe("activate", () => {
     rig.panels[0].onReset?.();
     expect(rig.params()[qualified("on")]).toBe(false);
     expect(rig.params()[qualified("streakLength")]).toBe(DEFAULT_PARAMS.streakLength);
-    expect(rig.params()[qualified("draws")]).toBe(0);
-    expect(rig.commits).toEqual(["Blur Reduction reset"]);
+    expect(rig.params()[`${STAGE_ID}.draws`]).toBeUndefined();
+    expect(rig.commits).toEqual(["Blur Reduction: reset"]);
     deactivate();
   });
 
-  it("re-derives the draw count of a pasted edit, and a mask's", () => {
+  it("leaves a pasted edit's bag and a mask's as they came: the host derives the draw count", () => {
     const rig = fakeApi();
     activate(rig.api);
-    rig.replace({ [qualified("on")]: true, [qualified("kind")]: 1, [qualified("iterations")]: 40 });
-    expect(rig.params()[qualified("draws")]).toBe(drawCount({ ...DEFAULT_PARAMS, on: true, kind: "focus", iterations: 40 }));
-    rig.setMasks([{ id: "m1", bag: { [qualified("on")]: true, [qualified("streakLength")]: 30 } }]);
-    expect(rig.maskBag("m1")?.[qualified("draws")]).toBe(drawCount({ ...DEFAULT_PARAMS, on: true, streakLength: 30 }));
+    const pasted = { [qualified("on")]: true, [qualified("kind")]: 1, [qualified("iterations")]: 40 };
+    rig.replace(pasted);
+    expect(rig.params()).toEqual(pasted);
+    const mask = { [qualified("on")]: true, [qualified("streakLength")]: 30 };
+    rig.setMasks([{ id: "m1", bag: mask }]);
+    expect(rig.maskBag("m1")).toEqual(mask);
     deactivate();
-  });
-
-  it("stops re-deriving once deactivated", () => {
-    const rig = fakeApi();
-    activate(rig.api);
-    deactivate();
-    rig.replace({ [qualified("on")]: true });
-    expect(rig.params()[qualified("draws")]).toBeUndefined();
   });
 });

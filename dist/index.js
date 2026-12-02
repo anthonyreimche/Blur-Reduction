@@ -81,7 +81,7 @@ function p(e, t) {
 	};
 }
 var m = (e, t) => Math.floor(Math.sqrt(Math.max(e * e - t * t, 0)) + l);
-function ee(e) {
+function h(e) {
 	if (e < .5) return null;
 	let t = e + .5, n = Math.floor(t), r = [], i = 0;
 	for (let e = -n; e <= n; e++) {
@@ -101,7 +101,7 @@ function ee(e) {
 		weightSum: i
 	};
 }
-function h(e) {
+function ee(e) {
 	if (e < .1) return null;
 	let t = Math.ceil(3 * e), n = 1 / (e * Math.SQRT2), r = [];
 	for (let e = -t; e <= t; e++) r.push({
@@ -116,7 +116,7 @@ function h(e) {
 	};
 }
 function g(e, t) {
-	return e.kind === "motion" ? p(e.streakLength * t, e.streakAngle) : e.kind === "focus" ? ee(e.focusRadius * t) : h(e.gaussRadius * t);
+	return e.kind === "motion" ? p(e.streakLength * t, e.streakAngle) : e.kind === "focus" ? h(e.focusRadius * t) : ee(e.gaussRadius * t);
 }
 function te(e, t, n) {
 	let r = g(e, t);
@@ -135,12 +135,12 @@ function te(e, t, n) {
 	};
 }
 var ne = (e) => e.on && e.amount > 0 && g(e, 1) !== null;
-function _(e) {
+function re(e) {
 	return ne(e) ? Math.min(te(e, 1, Infinity).total, r) : 0;
 }
 //#endregion
 //#region src/params.ts
-var v = "blur-reduction", y = `${v}.deblur`, b = [
+var _ = "blur-reduction", v = `${_}.deblur`, y = [
 	"on",
 	"kind",
 	"streakLength",
@@ -150,7 +150,7 @@ var v = "blur-reduction", y = `${v}.deblur`, b = [
 	"iterations",
 	"suppression",
 	"amount"
-], re = [
+], ie = [
 	"kind",
 	"streakLength",
 	"streakAngle",
@@ -158,7 +158,7 @@ var v = "blur-reduction", y = `${v}.deblur`, b = [
 	"gaussRadius",
 	"iterations",
 	"suppression"
-], x = "draws", S = {
+], b = "draws", x = {
 	on: "Enabled",
 	kind: "Blur",
 	streakLength: "Length",
@@ -168,92 +168,93 @@ var v = "blur-reduction", y = `${v}.deblur`, b = [
 	iterations: "Iterations",
 	suppression: "Noise suppression",
 	amount: "Amount"
-}, ie = {
+}, ae = {
 	focusRadius: "Radius",
-	gaussRadius: "Radius"
-}, ae = /* @__PURE__ */ new Set([
+	gaussRadius: "Radius",
+	suppression: "Suppression"
+}, oe = /* @__PURE__ */ new Set([
 	"iterations",
 	"suppression",
 	"amount"
-]), C = (e) => `${y}.${e}`, w = (e) => typeof e == "number" && Number.isFinite(e);
-function T(e, n) {
+]), S = (e) => `${v}.${e}`, C = (e) => typeof e == "number" && Number.isFinite(e);
+function w(e, n) {
 	let { min: r, max: i } = t[e], a = Math.min(Math.max(n, r), i);
-	return ae.has(e) ? Math.round(a) : a;
+	return oe.has(e) ? Math.round(a) : a;
 }
-function E(t) {
+function se(e, n) {
+	let { min: r, step: i } = t[e], a = (String(i).split(".")[1] ?? "").length;
+	return Number((Math.round((n - r) / i) * i + r).toFixed(a)) || 0;
+}
+function T(t) {
 	let r = { ...n };
-	for (let n of b) {
-		let i = t[C(n)];
-		if (n === "on") typeof i == "boolean" ? r.on = i : w(i) && (r.on = i >= .5);
-		else if (w(i)) n === "kind" ? r.kind = e[Math.min(Math.max(Math.round(i), 0), e.length - 1)] : r[n] = T(n, i);
+	for (let n of y) {
+		let i = t(n);
+		if (n === "on") typeof i == "boolean" ? r.on = i : C(i) && (r.on = i >= .5);
+		else if (C(i)) n === "kind" ? r.kind = e[Math.min(Math.max(Math.round(i), 0), e.length - 1)] : r[n] = w(n, i);
 		else continue;
 	}
 	return r;
 }
+var E = (e) => T((t) => e[S(t)]), ce = (e) => T((t) => e[t]);
 function D(t, n) {
 	return n === "kind" ? e.indexOf(t.kind) : t[n];
 }
-function O(e, t = b) {
+function O(e, t = y) {
 	let n = {};
-	for (let r of t) n[C(r)] = D(e, r);
-	return n[C(x)] = _(e), n;
+	for (let r of t) n[S(r)] = D(e, r);
+	return n;
 }
-function k(e) {
-	if (!(C("draws") in e) && !b.some((t) => C(t) in e)) return null;
-	let t = _(E(e));
-	return e[C("draws")] === t ? null : { [C(x)]: t };
-}
-var oe = () => O(n), A = "Blur Reduction", j = (e) => E(e.getParams());
-function M(e, t, n) {
+var le = () => O(n), k = "Blur Reduction", A = (e) => E(e.getParams());
+function j(e, t, n) {
 	e.setParams(O(t, n));
 }
-var N = (e, t) => e.commit(`${A}: ${t}`), P, F;
-function se(e) {
+var M = (e) => `${k}: ${e}`, N = (e, t) => e.commit(M(t)), P, F;
+function ue(e) {
 	F = e, P = e.react;
 }
 var I = (e, t) => Math.round(e / t) * t || 0;
-function ce(e, n, r, i) {
+function L(e, n, r, i) {
 	if (!(r > 0 && i > 0)) return null;
 	let a = (n.x - e.x) * r, o = (n.y - e.y) * i, s = Math.hypot(a, o);
 	if (!(s >= 1)) return null;
 	let c = Math.atan2(-o, a) * 180 / Math.PI;
 	return c > 90 ? c -= 180 : c <= -90 && (c += 180), {
-		streakLength: T("streakLength", I(s, t.streakLength.step)),
-		streakAngle: T("streakAngle", I(c, t.streakAngle.step))
+		streakLength: w("streakLength", I(s, t.streakLength.step)),
+		streakAngle: w("streakAngle", I(c, t.streakAngle.step))
 	};
 }
 //#endregion
 //#region src/Trace.tsx
-var L = null, R = /* @__PURE__ */ new Set();
-function z(e) {
-	L = e;
-	for (let e of R) e();
+var R = null, z = /* @__PURE__ */ new Set();
+function B(e) {
+	R = e;
+	for (let e of z) e();
 }
-var le = (e) => (R.add(e), () => void R.delete(e));
-function ue(e) {
-	z(e), F.develop.setCanvasTool({
-		overlay: fe,
+var V = (e) => (z.add(e), () => void z.delete(e));
+function H(e) {
+	B(e), F.develop.setCanvasTool({
+		overlay: pe,
 		zoomable: !0,
-		onEscape: () => z(null)
+		onEscape: () => B(null)
 	});
 }
-function B(e) {
-	L && L.maskId === e && (z(null), F.develop.setCanvasTool(null));
+function U(e) {
+	R && R.maskId === e && (B(null), F.develop.setCanvasTool(null));
 }
-function V() {
-	L && z(null);
+function W() {
+	R && B(null);
 }
-function H(e) {
-	return P.useSyncExternalStore(le, () => L !== null && L.maskId === e);
+function de(e) {
+	return P.useSyncExternalStore(V, () => R !== null && R.maskId === e);
 }
-var de = 4;
-function fe(e) {
+var fe = 4;
+function pe(e) {
 	let t = F.develop.useDevelopOverlay(), n = P.useRef(null), [r, i] = P.useState(null), a = (e) => F.develop.framePoint(e.currentTarget, e.clientX, e.clientY), o = (e, n) => {
-		let r = L, i = t.toImage;
-		if (!r || !i || Math.hypot(n.x - e.x, n.y - e.y) < de) return;
-		let { fullWidth: a, fullHeight: o } = F.stores.useDevelopStore.getState().sourceSize, s = ce(i(e.x, e.y), i(n.x, n.y), a, o);
-		s && (M(r, {
-			...j(r),
+		let r = R, i = t.toImage;
+		if (!r || !i || Math.hypot(n.x - e.x, n.y - e.y) < fe) return;
+		let { fullWidth: a, fullHeight: o } = F.stores.useDevelopStore.getState().sourceSize, s = L(i(e.x, e.y), i(n.x, n.y), a, o);
+		s && (j(r, {
+			...A(r),
 			...s,
 			on: !0,
 			kind: "motion"
@@ -262,7 +263,7 @@ function fe(e) {
 			"kind",
 			"streakLength",
 			"streakAngle"
-		]), N(r, "trace streak"), B(r.maskId));
+		]), N(r, "trace streak"), U(r.maskId));
 	};
 	return /* @__PURE__ */ P.createElement("div", {
 		"data-trace-surface": "",
@@ -329,81 +330,83 @@ function fe(e) {
 }
 //#endregion
 //#region src/Panel.tsx
-var U = {
+var G = {
 	motion: "Motion",
 	focus: "Focus",
 	gaussian: "Gaussian"
-}, pe = {
+}, me = {
 	motion: "A streak: the camera or the subject moved during the exposure",
 	focus: "A disc: the photo is out of focus",
 	gaussian: "A soft, even blur, as from a weak lens or a soft filter"
-}, me = {
+}, he = { suppression: "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail" }, ge = {
 	motion: ["streakLength", "streakAngle"],
 	focus: ["focusRadius"],
 	gaussian: ["gaussRadius"]
-}, he = [
+}, _e = [
 	"iterations",
 	"suppression",
 	"amount"
 ];
-function W() {
-	let { Slider: r } = F.components, { Button: i, SegmentedControl: a, Stack: o, Toggle: s } = F.ui, c = F.develop.useParamScope(), l = F.develop.useCanvasToolHeld(), u = j(c);
+function K() {
+	let { Slider: r } = F.components, { Button: i, Section: a, SegmentedControl: o, Stack: s, Toggle: c } = F.ui, l = F.develop.useParamScope(), u = F.develop.useCanvasToolHeld(), d = A(l);
 	P.useEffect(() => {
-		l || V();
-	}, [l]);
-	let d = c.maskId;
-	P.useEffect(() => () => B(d), [d]);
-	let f = H(d) && l, p = (e) => {
+		u || W();
+	}, [u]);
+	let f = l.maskId;
+	P.useEffect(() => () => U(f), [f]);
+	let p = de(f) && u, m = (e) => {
 		let i = t[e];
 		return /* @__PURE__ */ P.createElement(r, {
 			key: e,
-			label: ie[e] ?? S[e],
-			value: u[e],
+			label: ae[e] ?? x[e],
+			title: he[e],
+			value: se(e, d[e]),
 			min: i.min,
 			max: i.max,
 			step: i.step,
 			defaultValue: n[e],
-			onChange: (t) => M(c, {
-				...j(c),
+			onChange: (t) => j(l, {
+				...A(l),
 				[e]: Math.min(Math.max(t, i.min), i.max)
 			}, [e]),
-			onCommit: () => N(c, S[e].toLowerCase())
+			onCommit: () => N(l, x[e].toLowerCase())
 		});
-	}, m = (e, t) => {
-		M(c, {
-			...j(c),
+	}, h = (e, t) => {
+		j(l, {
+			...A(l),
 			...e
-		}, Object.keys(e)), N(c, t);
+		}, Object.keys(e)), N(l, t);
 	};
-	return /* @__PURE__ */ P.createElement(o, {
-		gap: 6,
-		style: { padding: 8 }
-	}, /* @__PURE__ */ P.createElement(s, {
-		checked: u.on,
-		label: S.on,
-		onChange: (e) => m({ on: e }, `${e ? "on" : "off"}`)
-	}), /* @__PURE__ */ P.createElement("div", { title: pe[u.kind] }, /* @__PURE__ */ P.createElement(a, {
+	return /* @__PURE__ */ P.createElement(s, {
+		gap: 4,
+		style: f === null ? { padding: 12 } : void 0
+	}, /* @__PURE__ */ P.createElement(s, { gap: 6 }, /* @__PURE__ */ P.createElement(c, {
+		checked: d.on,
+		label: x.on,
+		onChange: (e) => h({ on: e }, `${e ? "on" : "off"}`)
+	}), /* @__PURE__ */ P.createElement(o, {
 		size: "sm",
-		value: u.kind,
+		value: d.kind,
 		options: e.map((e) => ({
 			value: e,
-			label: U[e]
+			label: G[e],
+			title: me[e]
 		})),
 		onChange: (t) => {
 			let n = e.find((e) => e === t) ?? "motion";
-			n !== "motion" && B(d), m({ kind: n }, `${U[n].toLowerCase()} blur`);
+			n !== "motion" && U(f), h({ kind: n }, `${G[n].toLowerCase()} blur`);
 		}
-	})), me[u.kind].map(p), u.kind === "motion" ? /* @__PURE__ */ P.createElement(i, {
+	}), /* @__PURE__ */ P.createElement(s, { gap: 2 }, ge[d.kind].map(m)), d.kind === "motion" ? /* @__PURE__ */ P.createElement(i, {
 		size: "sm",
 		variant: "secondary",
-		active: f,
+		active: p,
 		title: "Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.",
-		onClick: () => f ? B(d) : ue(c)
-	}, "Trace streak") : null, he.map(p));
+		onClick: () => p ? U(f) : H(l)
+	}, "Trace streak") : null), /* @__PURE__ */ P.createElement(a, { title: "Restoration" }, /* @__PURE__ */ P.createElement(s, { gap: 2 }, _e.map(m))));
 }
 //#endregion
 //#region src/glsl.ts
-function ge(e) {
+function ve(e) {
 	let t = e.toPrecision(10);
 	if (/e/i.test(t)) {
 		let [e, n] = t.split(/e/i);
@@ -411,18 +414,18 @@ function ge(e) {
 	}
 	return t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, ".0") : `${t}.0`;
 }
-var G = ge, K = {
+var q = ve, J = {
 	prep: 0,
 	convolve: 1,
 	multiply: 2,
 	final: 3,
 	copy: 4,
 	zero: 5
-}, q = {
+}, Y = {
 	plane: 0,
 	rows: 1,
 	columns: 2
-}, J = 2 * Math.floor(t.focusRadius.max + .5) + 1, _e = Math.ceil(Math.sqrt(2 * (t.focusRadius.max + .5))) + 2, Y = `vec3(${u.map(G).join(", ")})`, ve = `
+}, X = 2 * Math.floor(t.focusRadius.max + .5) + 1, ye = Math.ceil(Math.sqrt(2 * (t.focusRadius.max + .5))) + 2, Z = `vec3(${u.map(q).join(", ")})`, be = `
 // Every int below is highp: the programs' ints are mediump, 16 bits on a
 // driver that honours it (Mesa), and tap indices pass that.
 precision highp int;
@@ -436,7 +439,7 @@ float brScale() {
   return src > 0.0 ? min(max(size.x, size.y) / src, 1.0) : 1.0;
 }
 vec4 brAt(ivec2 t) { return fetchPrev4(clamp(t, ivec2(0), brSize() - 1)); }
-float brObserved(vec3 rgb) { return max(dot(rgb, ${Y}), ${G(i)}); }
+float brObserved(vec3 rgb) { return max(dot(rgb, ${Z}), ${q(i)}); }
 // The estimate as a half and its remainder.
 vec4 brSplit(float v) {
   float hi = unpackHalf2x16(packHalf2x16(vec2(v, 0.0))).x;
@@ -466,12 +469,12 @@ void brMotionShape(float s, out bool xMajor, out float slope, out float e, out i
 
 int brDiscRow(float outer, int dy) {
   float fy = float(dy);
-  return int(floor(sqrt(max(outer * outer - fy * fy, 0.0)) + ${G(l)}));
+  return int(floor(sqrt(max(outer * outer - fy * fy, 0.0)) + ${q(l)}));
 }
 int brDiscTaps(float outer) {
   int rows = int(floor(outer));
   int total = 0;
-  for (int r = 0; r < ${J}; r++) {
+  for (int r = 0; r < ${X}; r++) {
     if (r > 2 * rows) break;
     total += 2 * brDiscRow(outer, r - rows) + 1;
   }
@@ -483,7 +486,7 @@ void brDiscStart(float outer, int t0, out int dy, out int dx, out int hw) {
   int before = 0;
   dy = -rows;
   hw = brDiscRow(outer, dy);
-  for (int r = 0; r < ${J}; r++) {
+  for (int r = 0; r < ${X}; r++) {
     if (before + 2 * hw + 1 > t0) break;
     before += 2 * hw + 1;
     dy += 1;
@@ -500,14 +503,14 @@ float brDiscWeightSum(float outer) {
   int rows = int(floor(outer));
   float inner = outer - 1.0;
   float total = 0.0;
-  for (int r = 0; r < ${J}; r++) {
+  for (int r = 0; r < ${X}; r++) {
     if (r > 2 * rows) break;
     int dy = r - rows;
     float fy = float(dy);
     int hw = brDiscRow(outer, dy);
     int full = inner * inner - fy * fy >= 0.0 ? min(int(floor(sqrt(inner * inner - fy * fy))), hw) : -1;
     if (full >= 0) total += float(2 * full + 1);
-    for (int j = 0; j < ${_e}; j++) {
+    for (int j = 0; j < ${ye}; j++) {
       int dx = full + 1 + j;
       if (dx > hw) break;
       total += (dx == 0 ? 1.0 : 2.0) * brDiscWeight(outer, dx, dy);
@@ -535,7 +538,7 @@ void brKernel(out bool separable, out bool trivial, out int taps) {
     taps = trivial ? 0 : brDiscTaps(radius + 0.5);
   } else {
     float sigma = gaussRadius * s;
-    trivial = sigma < ${G(c)};
+    trivial = sigma < ${q(c)};
     taps = 2 * int(ceil(3.0 * sigma)) + 1;
   }
 }
@@ -553,26 +556,26 @@ void brPlan(out int stepKind, out int role, out int axis, out int chunk, out boo
   int iters = trivial ? 0 : min(int(iterations + 0.5), max(uPassCount - 2, 0) / per);
   total = 2 + iters * per;
   role = 0;
-  axis = ${q.plane};
+  axis = ${Y.plane};
   chunk = 0;
   last = false;
   ivec2 size = brSize();
   if (size.x < 8 || size.y < 8 || total > uPassCount) {
-    stepKind = uPassIndex == 0 ? ${K.zero} : ${K.copy};
+    stepKind = uPassIndex == 0 ? ${J.zero} : ${J.copy};
     total = 1;
     return;
   }
   int i = uPassIndex;
-  if (i == 0) { stepKind = ${K.prep}; return; }
+  if (i == 0) { stepKind = ${J.prep}; return; }
   i -= 1;
   if (i < iters * per) {
     int k = i - (i / per) * per;
-    if (k == per - 1) { stepKind = ${K.multiply}; return; }
-    stepKind = ${K.convolve};
+    if (k == per - 1) { stepKind = ${J.multiply}; return; }
+    stepKind = ${J.convolve};
     role = k < chunks ? 1 : 2;
     int kk = k - (role - 1) * chunks;
     if (separable) {
-      axis = kk < perAxis ? ${q.rows} : ${q.columns};
+      axis = kk < perAxis ? ${Y.rows} : ${Y.columns};
       chunk = kk < perAxis ? kk : kk - perAxis;
     } else {
       chunk = kk;
@@ -580,7 +583,7 @@ void brPlan(out int stepKind, out int role, out int axis, out int chunk, out boo
     last = chunk == perAxis - 1;
     return;
   }
-  stepKind = i == iters * per ? ${K.final} : ${K.copy};
+  stepKind = i == iters * per ? ${J.final} : ${J.copy};
 }
 
 // Every draw of the schedule writes the whole frame; of the copies past it,
@@ -589,7 +592,7 @@ ivec4 brRegion() {
   int stepKind, role, axis, chunk, total;
   bool last;
   brPlan(stepKind, role, axis, chunk, last, total);
-  if (stepKind == ${K.copy} && uPassIndex > total) return ivec4(0);
+  if (stepKind == ${J.copy} && uPassIndex > total) return ivec4(0);
   return ivec4(0, 0, brSize());
 }
 
@@ -602,10 +605,10 @@ vec4 brConvolve(int role, int axis, int chunk, bool last, ivec2 p, vec4 t, float
   float s = brScale();
   int k = brKind();
   float estP = t.x + t.y;
-  bool columns = axis == ${q.columns};
+  bool columns = axis == ${Y.columns};
   vec4 pick = role == 1 ? (columns ? vec4(1.0, 1.0, 0.0, 1.0) : vec4(1.0, 1.0, 0.0, 0.0)) : (columns ? vec4(0.0, 0.0, 0.0, 1.0) : vec4(0.0, 0.0, 1.0, 0.0));
   float less = role == 1 ? estP : 0.0;
-  bool toW = role == 1 ? axis == ${q.rows} : !columns;
+  bool toW = role == 1 ? axis == ${Y.rows} : !columns;
   float acc = chunk == 0 ? 0.0 : (toW ? t.w : t.z);
 
   bool xMajor = true;
@@ -624,7 +627,7 @@ vec4 brConvolve(int role, int axis, int chunk, bool last, ivec2 p, vec4 t, float
     float sigma = gaussRadius * s;
     n = int(ceil(3.0 * sigma));
     taps = 2 * n + 1;
-    gs = 1.0 / (sigma * ${G(Math.SQRT2)});
+    gs = 1.0 / (sigma * ${q(Math.SQRT2)});
     weightSum = brErf((float(n) + 0.5) * gs);
   }
 
@@ -665,7 +668,7 @@ vec4 brConvolve(int role, int axis, int chunk, bool last, ivec2 p, vec4 t, float
 
   if (last) {
     if (k == 1) weightSum = brDiscWeightSum(outer);
-    if (role == 1 && axis != ${q.rows}) acc = obs / max(estP + acc / weightSum, ${G(a)}) - 1.0;
+    if (role == 1 && axis != ${Y.rows}) acc = obs / max(estP + acc / weightSum, ${q(a)}) - 1.0;
     else acc /= weightSum;
   }
   return toW ? vec4(t.xyz, acc) : vec4(t.xy, acc, t.w);
@@ -675,7 +678,7 @@ float brE(ivec2 q) {
   vec4 v = brAt(q);
   return v.x + v.y;
 }
-vec2 brUnit(float gx, float gy) { return vec2(gx, gy) / sqrt(gx * gx + gy * gy + ${G(o * o)}); }
+vec2 brUnit(float gx, float gy) { return vec2(gx, gy) / sqrt(gx * gx + gy * gy + ${q(o * o)}); }
 
 // The estimate times the ratio blurred back, over total variation's
 // divergence term: forward differences for the gradient, backward ones for
@@ -683,7 +686,7 @@ vec2 brUnit(float gx, float gy) { return vec2(gx, gy) / sqrt(gx * gx + gy * gy +
 vec4 brMultiply(ivec2 p, vec4 t) {
   float est = t.x + t.y;
   float kr = brKind() == 2 ? t.z : t.w;
-  float lambda = suppression * ${G(s)};
+  float lambda = suppression * ${q(s)};
   float denom = 1.0;
   if (lambda > 0.0) {
     float right = brE(p + ivec2(1, 0));
@@ -701,31 +704,31 @@ vec4 brMultiply(ivec2 p, vec4 t) {
 }
 
 vec4 brDraw(int stepKind, int role, int axis, int chunk, bool last, ivec2 p, vec4 t) {
-  bool needsObserved = stepKind == ${K.prep} || stepKind == ${K.final} || (stepKind == ${K.convolve} && role == 1 && axis != ${q.rows} && last);
+  bool needsObserved = stepKind == ${J.prep} || stepKind == ${J.final} || (stepKind == ${J.convolve} && role == 1 && axis != ${Y.rows} && last);
   float obs = needsObserved ? brObserved(fetchInput(p)) : 0.0;
-  if (stepKind == ${K.prep}) return brSplit(obs);
-  if (stepKind == ${K.final}) return vec4(t.x + t.y - obs, obs, 0.0, 0.0);
-  if (stepKind == ${K.multiply}) return brMultiply(p, t);
+  if (stepKind == ${J.prep}) return brSplit(obs);
+  if (stepKind == ${J.final}) return vec4(t.x + t.y - obs, obs, 0.0, 0.0);
+  if (stepKind == ${J.multiply}) return brMultiply(p, t);
   return brConvolve(role, axis, chunk, last, p, t, obs);
 }
-`, ye = `
+`, xe = `
 int brStep, brRole, brAxis, brChunk, brTotal;
 bool brLast;
 brPlan(brStep, brRole, brAxis, brChunk, brLast, brTotal);
-if (brStep == ${K.zero}) c = vec4(0.0);
-else if (brStep != ${K.copy}) c = brDraw(brStep, brRole, brAxis, brChunk, brLast, ivec2(gl_FragCoord.xy), c);
-`, X = "return brRegion();", be = `
+if (brStep == ${J.zero}) c = vec4(0.0);
+else if (brStep != ${J.copy}) c = brDraw(brStep, brRole, brAxis, brChunk, brLast, ivec2(gl_FragCoord.xy), c);
+`, Se = "return brRegion();", Ce = `
 if (draws > 0) {
   float brDelta = stageResult.x * amount * 0.01;
-  float brY = dot(lin, ${Y});
-  if (brY > ${G(i)}) lin *= max(brY + brDelta, 0.0) / brY;
+  float brY = dot(lin, ${Z});
+  if (brY > ${q(i)}) lin *= max(brY + brDelta, 0.0) / brY;
   else lin += vec3(brDelta);
 }
-`, Z = (r) => {
+`, Q = (r) => {
 	let i = {
 		key: r,
 		default: D(n, r),
-		label: S[r]
+		label: x[r]
 	};
 	return r === "on" ? {
 		...i,
@@ -743,14 +746,15 @@ if (draws > 0) {
 		glslType: "float",
 		range: { ...t[r] }
 	};
-}, xe = {
-	key: x,
+}, we = {
+	key: b,
 	glslType: "int",
-	default: 0
+	default: 0,
+	derived: !0
 };
-function Se() {
+function Te() {
 	return {
-		id: y,
+		id: v,
 		name: "Blur Reduction",
 		phase: "scene-linear",
 		priority: 20,
@@ -759,61 +763,53 @@ function Se() {
 			encoding: "linear",
 			primaries: "rec709"
 		},
-		glsl: be,
-		uniforms: [...b.map(Z), xe],
+		glsl: Ce,
+		uniforms: [...y.map(Q), we],
 		passes: [{
 			channels: 4,
-			glsl: ye,
-			helpers: ve,
-			region: X,
+			glsl: xe,
+			helpers: be,
+			region: Se,
 			iterations: {
-				key: x,
+				key: b,
 				max: r
 			},
-			uniforms: re.map(Z)
+			uniforms: ie.map(Q)
 		}],
-		dormantWhen: { [x]: 0 },
+		deriveUniforms: (e) => ({ [b]: re(ce(e)) }),
+		dormantWhen: { [b]: 0 },
 		mask: { maskable: !0 }
 	};
 }
 //#endregion
 //#region src/index.tsx
-var Q = `${v}.panel`, $ = null;
-function Ce() {
+var $ = `${_}.panel`;
+function Ee() {
 	let e = F.stores.useDevelopStore.getState();
-	e.setDynParams(oe()), e.commitEdit(`${A} reset`);
+	e.setDynParams(le()), e.commitEdit(M("reset"));
 }
-function we(e) {
-	se(e), e.registerProcessingStage(Se()), e.registerPanel({
-		id: Q,
-		title: A,
-		component: W,
+function De(e) {
+	ue(e), e.registerProcessingStage(Te()), e.registerPanel({
+		id: $,
+		title: k,
+		component: K,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: Ce,
+		onReset: Ee,
 		mask: {
-			component: W,
-			owns: [...b.map(C), C(x)]
+			component: K,
+			owns: y.map(S)
 		}
-	}), $?.(), $ = e.stores.useDevelopStore.subscribe((e, t) => {
-		if (e.params.masks !== t.params.masks) for (let n of e.params.masks) {
-			if (t.params.masks.some((e) => e.id === n.id && e.bag === n.bag)) continue;
-			let r = n.bag ? k(n.bag) : null;
-			r && e.updateMaskBag(n.id, r);
-		}
-		if (e.paramBag === t.paramBag) return;
-		let n = k(e.paramBag);
-		n && e.setDynParams(n);
 	});
 }
-function Te() {
-	$?.(), $ = null, V();
+function Oe() {
+	W();
 }
 //#endregion
-export { Q as PANEL_ID, we as activate, Te as deactivate };
+export { $ as PANEL_ID, De as activate, Oe as deactivate };
 
 //# sourceMappingURL=index.js.map

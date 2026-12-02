@@ -6,22 +6,20 @@
 // edits a mask's in the Masking panel, so a moving subject can be fixed on
 // its own.
 
-import { TITLE } from "./edit";
+import { TITLE, stepLabel } from "./edit";
 import { BlurPanel } from "./Panel";
-import { DRAWS_KEY, EDIT_KEYS, EXT_ID, qualified, rederivePatch, resetPatch } from "./params";
+import { EDIT_KEYS, EXT_ID, qualified, resetPatch } from "./params";
 import { api, initRuntime } from "./rt";
-import type { DevelopState, SafelightAPI } from "./safelight";
+import type { SafelightAPI } from "./safelight";
 import { deblurStage } from "./stage";
 import { forgetTrace } from "./Trace";
 
 export const PANEL_ID = `${EXT_ID}.panel`;
 
-let unsubscribe: (() => void) | null = null;
-
 function reset(): void {
   const dev = api.stores.useDevelopStore.getState();
   dev.setDynParams(resetPatch());
-  void dev.commitEdit(`${TITLE} reset`);
+  void dev.commitEdit(stepLabel("reset"));
 }
 
 export function activate(host: SafelightAPI): void {
@@ -34,29 +32,11 @@ export function activate(host: SafelightAPI): void {
     defaultDock: { module: "develop", direction: "right", width: 280 },
     modules: ["develop"],
     onReset: reset,
-    mask: { component: BlurPanel, owns: [...EDIT_KEYS.map(qualified), qualified(DRAWS_KEY)] },
-  });
-
-  unsubscribe?.();
-  // A bag whose draw count disagrees with its edit (a preset or paste that
-  // carried only some keys) is re-derived live, the photo's and each mask's.
-  unsubscribe = host.stores.useDevelopStore.subscribe((state: DevelopState, prev: DevelopState) => {
-    if (state.params.masks !== prev.params.masks) {
-      for (const mask of state.params.masks) {
-        if (prev.params.masks.some((m) => m.id === mask.id && m.bag === mask.bag)) continue;
-        const patch = mask.bag ? rederivePatch(mask.bag) : null;
-        if (patch) state.updateMaskBag(mask.id, patch);
-      }
-    }
-    if (state.paramBag === prev.paramBag) return;
-    const patch = rederivePatch(state.paramBag);
-    if (patch) state.setDynParams(patch);
+    mask: { component: BlurPanel, owns: EDIT_KEYS.map(qualified) },
   });
 }
 
 /** The host sweeps the stage, the panel and the canvas tool after every deactivate. */
 export function deactivate(): void {
-  unsubscribe?.();
-  unsubscribe = null;
   forgetTrace();
 }

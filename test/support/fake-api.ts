@@ -20,6 +20,7 @@ import type {
   ParamScope,
   ProcessingStageContribution,
   SafelightAPI,
+  SectionProps,
   SegmentedControlProps,
   SliderProps,
   StackProps,
@@ -34,7 +35,7 @@ type FakeMembers = Pick<
 > & {
   components: Pick<SafelightAPI["components"], "Slider">;
   develop: Pick<SafelightAPI["develop"], "useParamScope" | "setCanvasTool" | "useCanvasToolHeld" | "useDevelopOverlay" | "framePoint">;
-  ui: Pick<SafelightAPI["ui"], "Button" | "SegmentedControl" | "Stack" | "Toggle">;
+  ui: Pick<SafelightAPI["ui"], "Button" | "Section" | "SegmentedControl" | "Stack" | "Toggle">;
   stores: Pick<SafelightAPI["stores"], "create" | "useDevelopStore">;
   cursors: Pick<SafelightAPI["cursors"], "resolve">;
 };
@@ -171,7 +172,8 @@ const e = React.createElement;
 export const MaskContext = React.createContext<string | null>(null);
 
 const ui = {
-  Stack: (props: StackProps) => e("div", { "data-stack": "" }, props.children),
+  Stack: (props: StackProps) => e("div", { "data-stack": "", "data-gap": props.gap, style: props.style }, props.children),
+  Section: (props: SectionProps) => e("section", { "data-section": "" }, e("h3", null, props.title), props.children),
   Button: ({ active, variant, size, full, ...rest }: ButtonProps) => e("button", { ...rest, "data-active": String(!!active), "data-variant": variant, "data-size": size, "data-full": full }),
   Toggle: (props: ToggleProps) =>
     e(
@@ -185,7 +187,7 @@ const ui = {
       "div",
       { role: "radiogroup" },
       props.options.map((o) =>
-        e("button", { key: o.value, role: "radio", "aria-checked": o.value === props.value, onClick: () => props.onChange(o.value) }, o.label),
+        e("button", { key: o.value, role: "radio", "aria-checked": o.value === props.value, title: o.title, onClick: () => props.onChange(o.value) }, o.label),
       ),
     ),
 };

@@ -221,7 +221,7 @@ export function toHalf(v: number): number {
 export interface PassOptions {
   /** Render pixels to the photo's, at most 1. */
   scale: number;
-  /** The bag's draw count; the edit's own by default. */
+  /** The pass's draw count; the edit's own by default. */
   passCount?: number;
   /** What a stored value becomes (a half-float target's rounding). */
   store?: (v: number) => number;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_PARAMS, drawCount } from "../src/model";
-import { EDIT_KEYS, STAGE_ID, bagPatch, qualified, readParams, rederivePatch, resetPatch } from "../src/params";
+import { DEFAULT_PARAMS } from "../src/model";
+import { EDIT_KEYS, STAGE_ID, bagPatch, qualified, readParams, resetPatch, shownValue, uniformParams } from "../src/params";
 
 describe("params", () => {
   it("names keys under the stage", () => {
@@ -29,17 +29,27 @@ describe("params", () => {
     expect(p).toMatchObject({ streakLength: 100, streakAngle: -90, iterations: 13, kind: "gaussian", amount: 100, on: true });
   });
 
-  it("writes the draw count with every patch", () => {
-    const p = { ...DEFAULT_PARAMS, on: true };
-    expect(bagPatch(p, ["streakLength"])).toEqual({ [qualified("streakLength")]: 10, [qualified("draws")]: drawCount(p) });
-    expect(resetPatch()[qualified("draws")]).toBe(0);
-    expect(Object.keys(resetPatch())).toHaveLength(EDIT_KEYS.length + 1);
+  it("writes only the edit, never a draw count", () => {
+    expect(bagPatch({ ...DEFAULT_PARAMS, on: true }, ["streakLength"])).toEqual({ [qualified("streakLength")]: 10 });
+    expect(Object.keys(resetPatch()).sort()).toEqual(EDIT_KEYS.map(qualified).sort());
   });
 
-  it("re-derives a draw count that disagrees with the edit", () => {
-    expect(rederivePatch({})).toBeNull();
-    expect(rederivePatch({ [qualified("on")]: true })).toEqual({ [qualified("draws")]: drawCount({ ...DEFAULT_PARAMS, on: true }) });
-    expect(rederivePatch(bagPatch({ ...DEFAULT_PARAMS, on: true }))).toBeNull();
-    expect(rederivePatch({ [qualified("draws")]: 9 })).toEqual({ [qualified("draws")]: 0 });
+  it("reads the stage's uniform values, by their own keys, as the edit", () => {
+    expect(uniformParams({})).toEqual(DEFAULT_PARAMS);
+    expect(uniformParams({ on: true, kind: 1, focusRadius: 4.2, iterations: 35.4, amount: 300 })).toEqual({
+      ...DEFAULT_PARAMS,
+      on: true,
+      kind: "focus",
+      focusRadius: 4.2,
+      iterations: 35,
+      amount: 100,
+    });
+  });
+
+  it("snaps a value to its slider's step for display", () => {
+    expect(shownValue("focusRadius", 2.3456)).toBe(2.3);
+    expect(shownValue("streakAngle", -45.26)).toBe(-45.5);
+    expect(shownValue("iterations", 20)).toBe(20);
+    expect(Object.is(shownValue("streakAngle", -0.1), 0)).toBe(true);
   });
 });

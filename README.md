@@ -7,13 +7,13 @@ blur's shape and size, and it works the detail back out by deconvolution.
 
 It works best on mild blur in a clean photo. Detail a strong blur wiped out
 can't come back, and noise is sharpened along with everything else, which
-is what Noise suppression holds down.
+is what Suppression holds down.
 
 ## The controls
 
 - **Enabled**: the switch. Off is where a photo starts, so an untouched
   photo costs nothing.
-- **Blur**: the blur's shape.
+- The blur's shape, picked from three:
   - **Motion**: a straight streak.
     - **Length** (0 to 100 px): how long the streak is.
     - **Angle** (−90° to 90°): its direction, counter-clockwise from
@@ -26,11 +26,14 @@ is what Noise suppression holds down.
   - **Focus**: a disc. **Radius** (0 to 15 px) is the disc's radius.
   - **Gaussian**: a soft, even blur. **Radius** (0 to 15 px) is its standard
     deviation.
-- **Iterations** (1 to 100, default 20): how far the deconvolution goes.
-  More restores more detail, and more noise and ringing, at more cost.
-- **Noise suppression** (0 to 100, default 20): holds back the noise and the
-  ringing the deconvolution builds up, at some cost to fine detail.
-- **Amount** (0 to 100 %, default 100 %): how much of the result is mixed in.
+- **Restoration**: what every blur shares.
+  - **Iterations** (1 to 100, default 20): how far the deconvolution goes.
+    More restores more detail, and more noise and ringing, at more cost.
+  - **Suppression** (noise suppression, 0 to 100, default 20): holds back
+    the noise and the ringing the deconvolution builds up, at some cost to
+    fine detail.
+  - **Amount** (0 to 100, default 100): how much of the result is mixed
+    in.
 
 Sizes are in the full-size photo's pixels. Develop's smaller render and
 thumbnails scale them down, so a preview undoes the same blur an export

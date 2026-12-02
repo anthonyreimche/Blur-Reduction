@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from "vitest";
 import { INLINE_GLSL, MAX_RIM, MAX_ROWS, PASS_GLSL, PASS_HELPERS, REGION_GLSL, glslLiteral } from "../src/glsl";
-import { DEFAULT_PARAMS, MAX_DRAWS, RANGES, TAPS_PER_DRAW, discRow } from "../src/model";
+import { DEFAULT_PARAMS, MAX_DRAWS, RANGES, TAPS_PER_DRAW, discRow, drawCount } from "../src/model";
 import { DRAWS_KEY, EDIT_KEYS, LABELS, PASS_KEYS, STAGE_ID, bagValue } from "../src/params";
 import { PRIORITY, deblurStage } from "../src/stage";
 import { fetchBudget, inlineFetches } from "./support/fetch-budget";
@@ -48,6 +48,17 @@ describe("the stage", () => {
     const labels = stage.uniforms.filter((u) => u.key !== DRAWS_KEY).map((u) => u.label);
     expect(new Set(labels).size).toBe(labels.length);
     expect(stage.uniforms.find((u) => u.key === "on")).toMatchObject({ glslType: "bool", default: false });
+  });
+
+  it("works its draw count out from the edit on every frame, never storing it", () => {
+    expect(stage.uniforms.find((u) => u.key === DRAWS_KEY)).toMatchObject({ glslType: "int", default: 0, derived: true });
+    const values = (p: typeof DEFAULT_PARAMS) => Object.fromEntries(EDIT_KEYS.map((key) => [key, bagValue(p, key)]));
+    const derive = stage.deriveUniforms!;
+    expect(derive(values(DEFAULT_PARAMS))).toEqual({ [DRAWS_KEY]: 0 });
+    const focus = { ...DEFAULT_PARAMS, on: true, kind: "focus" as const, focusRadius: 6, iterations: 40 };
+    expect(derive(values(focus))).toEqual({ [DRAWS_KEY]: drawCount(focus) });
+    expect(drawCount(focus)).toBeGreaterThan(0);
+    expect(derive(values({ ...focus, amount: 0 }))).toEqual({ [DRAWS_KEY]: 0 });
   });
 
   it("is dormant while it draws nothing, and changes nothing until the pass has drawn", () => {
