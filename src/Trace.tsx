@@ -73,6 +73,8 @@ export function TraceOverlay(_props: { rect: OverlayRect }) {
     disarmTrace(scope.maskId);
   };
 
+  const { HandleLine } = api.develop;
+
   return (
     <div
       data-trace-surface=""
@@ -105,8 +107,7 @@ export function TraceOverlay(_props: { rect: OverlayRect }) {
     >
       {line ? (
         <svg width="100%" height="100%" style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}>
-          <line x1={line.from.x} y1={line.from.y} x2={line.to.x} y2={line.to.y} stroke="rgba(0,0,0,0.8)" strokeWidth={3} strokeLinecap="round" />
-          <line x1={line.from.x} y1={line.from.y} x2={line.to.x} y2={line.to.y} stroke="rgba(255,255,255,0.9)" strokeWidth={1} strokeLinecap="round" />
+          <HandleLine from={line.from} to={line.to} />
         </svg>
       ) : null}
     </div>

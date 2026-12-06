@@ -1,9 +1,9 @@
-// The panel: the switch, the blur's shape and its own controls, then what
+// The panel: the blur's shape and its own controls, then what
 // every blur shares. Motion's length and angle can also be traced on the
 // photo. It edits whatever useParamScope hands it: the photo's bag in the
 // dock, a mask's in the Masking panel. A drag writes the value and the draw
 // count live and commits on release, so one gesture is one undo step; the
-// switch and the blur commit at once.
+// blur commits at once.
 
 import { TITLE, commit, read, write } from "./edit";
 import { DEFAULT_PARAMS, KINDS, RANGES, type Kind, type NumericKey, type Params } from "./model";
@@ -33,7 +33,7 @@ const SHARED: NumericKey[] = ["iterations", "suppression", "amount"];
 
 export function BlurPanel() {
   const { Slider } = api.components;
-  const { Button, Section, SegmentedControl, Stack, Toggle } = api.ui;
+  const { Button, Section, SegmentedControl, Stack } = api.ui;
   const scope = api.develop.useParamScope();
   const held = api.develop.useCanvasToolHeld();
   const p = read(scope);
@@ -74,7 +74,6 @@ export function BlurPanel() {
   return (
     <Stack gap={4} style={maskId === null ? { padding: 12 } : undefined}>
       <Stack gap={6}>
-        <Toggle checked={p.on} label={LABELS.on} onChange={(on) => set({ on }, `${on ? "on" : "off"}`)} />
         <SegmentedControl
           size="sm"
           value={p.kind}

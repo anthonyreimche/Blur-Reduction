@@ -11,8 +11,8 @@ is what Suppression holds down.
 
 ## The controls
 
-- **Enabled**: the switch. Off is where a photo starts, so an untouched
-  photo costs nothing.
+- The switch in the panel's header. Off is where a photo starts, so an
+  untouched photo costs nothing.
 - The blur's shape, picked from three:
   - **Motion**: a straight streak.
     - **Length** (0 to 100 px): how long the streak is.

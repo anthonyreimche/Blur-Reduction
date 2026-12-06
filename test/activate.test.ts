@@ -15,6 +15,13 @@ describe("activate", () => {
     deactivate();
   });
 
+  it("declares the panel's switch on the effect's own param, with no values beside it", () => {
+    const rig = fakeApi();
+    activate(rig.api);
+    expect(rig.panels[0].switch).toEqual({ param: qualified("on") });
+    deactivate();
+  });
+
   it("resets to the defaults, off, in one undo step", () => {
     const rig = fakeApi({ [qualified("on")]: true, [qualified("streakLength")]: 40 });
     activate(rig.api);

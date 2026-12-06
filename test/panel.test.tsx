@@ -22,8 +22,7 @@ function setup(params: Record<string, unknown> = {}) {
     if (!found) throw new Error(`no button ${label}`);
     return found;
   };
-  const toggle = () => view.container.querySelector("label input") as HTMLInputElement;
-  return { rig, view, labels, slider, button, toggle };
+  return { rig, view, labels, slider, button };
 }
 
 afterEach(() => {
@@ -41,7 +40,8 @@ describe("the panel", () => {
     const { labels, view } = setup();
     expect(labels()).toEqual(["Length", "Angle", "Iterations", "Suppression", "Amount"]);
     expect([...view.container.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Motion", "Focus", "Gaussian", "Trace streak"]);
-    expect(view.container.querySelector("label")?.textContent).toBe("Enabled");
+    expect(view.container.querySelector("input[type=checkbox]")).toBeNull();
+    expect(view.container.querySelector("label")).toBeNull();
   });
 
   it("shows the defaults and ranges", () => {
@@ -105,21 +105,13 @@ describe("the panel", () => {
     const top = section?.previousElementSibling;
     expect(top?.matches("[data-stack]")).toBe(true);
     expect(top?.getAttribute("data-gap")).toBe("6");
-    expect(top?.querySelector(":scope > label")?.textContent).toBe("Enabled");
+    expect(top?.querySelector(":scope > [role=radiogroup]")).not.toBeNull();
   });
 
   it("shows a stored value snapped to its slider's step", () => {
     const { slider } = setup(bagPatch({ ...DEFAULT_PARAMS, streakLength: 12.26, streakAngle: -45.26 }));
     expect(slider("Length").value).toBe(12.5);
     expect(slider("Angle").value).toBe(-45.5);
-  });
-
-  it("switches on in one undo step", () => {
-    const { rig, toggle } = setup();
-    act(() => void fireEvent.click(toggle()));
-    expect(rig.params()[qualified("on")]).toBe(true);
-    expect(rig.params()[`${STAGE_ID}.draws`]).toBeUndefined();
-    expect(rig.commits).toEqual(["Blur Reduction: on"]);
   });
 
   it("changes the blur, showing its own radius", () => {
@@ -185,6 +177,18 @@ describe("tracing a streak", () => {
     expect(rig.params()[qualified("streakAngle")]).toBe(45);
     expect(rig.commits).toEqual(["Blur Reduction: trace streak"]);
     expect(rig.tool()).toBeNull();
+  });
+
+  it("draws the streak being traced with core's line, a mark only, in no colour of its own", () => {
+    const { surface } = armed();
+    act(() => {
+      fireEvent.pointerDown(surface(), { pointerId: 1, button: 0, clientX: 100, clientY: 500 });
+      fireEvent.pointerMove(surface(), { pointerId: 1, clientX: 160, clientY: 440 });
+    });
+    const line = surface().querySelector('[data-handle="line"]');
+    expect([line?.getAttribute("x1"), line?.getAttribute("y1"), line?.getAttribute("x2"), line?.getAttribute("y2")]).toEqual(["100", "500", "160", "440"]);
+    expect(surface().querySelectorAll("svg > *")).toHaveLength(1);
+    expect(surface().innerHTML).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
   });
 
   it("ignores a click and stays armed", () => {

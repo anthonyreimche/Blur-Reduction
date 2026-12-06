@@ -14,6 +14,7 @@ import * as React from "react";
 import { create } from "zustand";
 import type {
   ButtonProps,
+  HandleLineProps,
   CanvasTool,
   DevelopOverlayState,
   PanelContribution,
@@ -24,7 +25,6 @@ import type {
   SegmentedControlProps,
   SliderProps,
   StackProps,
-  ToggleProps,
 } from "../../src/safelight";
 import { EXT_ID as EXTENSION_ID } from "../../src/params";
 
@@ -34,8 +34,8 @@ type FakeMembers = Pick<
   "version" | "extensionId" | "react" | "registerPanel" | "registerProcessingStage" | "unregisterProcessingStage"
 > & {
   components: Pick<SafelightAPI["components"], "Slider">;
-  develop: Pick<SafelightAPI["develop"], "useParamScope" | "setCanvasTool" | "useCanvasToolHeld" | "useDevelopOverlay" | "framePoint">;
-  ui: Pick<SafelightAPI["ui"], "Button" | "Section" | "SegmentedControl" | "Stack" | "Toggle">;
+  develop: Pick<SafelightAPI["develop"], "useParamScope" | "setCanvasTool" | "useCanvasToolHeld" | "useDevelopOverlay" | "framePoint" | "HandleLine">;
+  ui: Pick<SafelightAPI["ui"], "Button" | "Section" | "SegmentedControl" | "Stack">;
   stores: Pick<SafelightAPI["stores"], "create" | "useDevelopStore">;
   cursors: Pick<SafelightAPI["cursors"], "resolve">;
 };
@@ -140,6 +140,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
       useCanvasToolHeld: () => canvas((s) => s.tool !== null),
       useDevelopOverlay: () => overlayState,
       framePoint: (_el, clientX, clientY) => ({ x: clientX, y: clientY }),
+      HandleLine,
     },
     ui: ui as unknown as FakeMembers["ui"],
     stores: { create, useDevelopStore: develop as unknown as SafelightAPI["stores"]["useDevelopStore"] },
@@ -168,6 +169,21 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
 
 const e = React.createElement;
 
+/** Core's line, as a plain line that keeps what it was given; a mark only, as
+ *  the trace draws it. */
+function HandleLine({ from, to, hot, dashed }: HandleLineProps) {
+  return e("line", {
+    "data-handle": "line",
+    x1: from.x,
+    y1: from.y,
+    x2: to.x,
+    y2: to.y,
+    "data-hot": String(hot === true),
+    "data-dashed": String(dashed === true),
+    "pointer-events": "none",
+  });
+}
+
 /** The mask whose Adjust tab a panel is drawn in, or null for the photo's own panel. */
 export const MaskContext = React.createContext<string | null>(null);
 
@@ -175,13 +191,6 @@ const ui = {
   Stack: (props: StackProps) => e("div", { "data-stack": "", "data-gap": props.gap, style: props.style }, props.children),
   Section: (props: SectionProps) => e("section", { "data-section": "" }, e("h3", null, props.title), props.children),
   Button: ({ active, variant, size, full, ...rest }: ButtonProps) => e("button", { ...rest, "data-active": String(!!active), "data-variant": variant, "data-size": size, "data-full": full }),
-  Toggle: (props: ToggleProps) =>
-    e(
-      "label",
-      null,
-      e("input", { type: "checkbox", checked: props.checked, onChange: (ev: { target: { checked: boolean } }) => props.onChange(ev.target.checked) }),
-      props.label,
-    ),
   SegmentedControl: (props: SegmentedControlProps) =>
     e(
       "div",

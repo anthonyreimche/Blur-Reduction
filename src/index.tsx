@@ -33,6 +33,7 @@ export function activate(host: SafelightAPI): void {
     modules: ["develop"],
     onReset: reset,
     mask: { component: BlurPanel, owns: EDIT_KEYS.map(qualified) },
+    switch: { param: qualified("on") },
   });
 }
 
