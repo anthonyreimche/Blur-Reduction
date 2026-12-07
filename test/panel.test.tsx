@@ -175,7 +175,7 @@ describe("tracing a streak", () => {
     expect(rig.params()[qualified("kind")]).toBe(0);
     expect(rig.params()[qualified("streakLength")]).toBe(Math.round(Math.hypot(60, 60) * 2) / 2);
     expect(rig.params()[qualified("streakAngle")]).toBe(45);
-    expect(rig.commits).toEqual(["Blur Reduction: trace streak"]);
+    expect(rig.commits).toEqual(["Blur Reduction: trace streak (Motion · Length 85 · Angle 45)"]);
     expect(rig.tool()).toBeNull();
   });
 

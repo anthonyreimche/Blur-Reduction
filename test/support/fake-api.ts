@@ -100,7 +100,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
         getParam: (key) => bag()[key],
         getParams: () => bag(),
         setParams: (patch) => develop.getState().updateMaskBag(maskId, patch),
-        commit: (label) => void commits.push(label),
+        commit: (label, options) => void commits.push(options?.detail ? `${label} (${options.detail})` : label),
       };
     }
     return {
@@ -108,7 +108,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
       getParam: (key) => develop.getState().paramBag[key],
       getParams: () => develop.getState().paramBag,
       setParams: (patch) => develop.getState().setDynParams(patch),
-      commit: (label) => void commits.push(label),
+      commit: (label, options) => void commits.push(options?.detail ? `${label} (${options.detail})` : label),
     };
   }
 

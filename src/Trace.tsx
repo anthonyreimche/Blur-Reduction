@@ -5,6 +5,7 @@
 // work, so a fine streak can be traced zoomed in.
 
 import { commit, read, write } from "./edit";
+import { KIND_LABELS } from "./params";
 import { React, api } from "./rt";
 import type { OverlayRect, ParamScope } from "./safelight";
 import { streakFrom, type Point } from "./streak";
@@ -69,7 +70,7 @@ export function TraceOverlay(_props: { rect: OverlayRect }) {
     const streak = streakFrom(toImage(from.x, from.y), toImage(to.x, to.y), fullWidth, fullHeight);
     if (!streak) return;
     write(scope, { ...read(scope), ...streak, on: true, kind: "motion" }, ["on", "kind", "streakLength", "streakAngle"]);
-    commit(scope, "trace streak");
+    commit(scope, "trace streak", `${KIND_LABELS.motion} · Length ${streak.streakLength} · Angle ${streak.streakAngle}`);
     disarmTrace(scope.maskId);
   };
 

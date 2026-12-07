@@ -7,13 +7,12 @@
 
 import { TITLE, commit, read, write } from "./edit";
 import { DEFAULT_PARAMS, KINDS, RANGES, type Kind, type NumericKey, type Params } from "./model";
-import { LABELS, PANEL_LABELS, shownValue } from "./params";
+import { KIND_LABELS, LABELS, PANEL_LABELS, shownValue } from "./params";
 import { React, api } from "./rt";
 import { armTrace, disarmTrace, forgetTrace, useTracingFor } from "./Trace";
 
 export { TITLE };
 
-const KIND_LABELS: Record<Kind, string> = { motion: "Motion", focus: "Focus", gaussian: "Gaussian" };
 const KIND_HINTS: Record<Kind, string> = {
   motion: "A streak: the camera or the subject moved during the exposure",
   focus: "A disc: the photo is out of focus",

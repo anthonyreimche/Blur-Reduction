@@ -19,7 +19,7 @@ export const PANEL_ID = `${EXT_ID}.panel`;
 function reset(): void {
   const dev = api.stores.useDevelopStore.getState();
   dev.setDynParams(resetPatch());
-  void dev.commitEdit(stepLabel("reset"));
+  void dev.commitEdit(stepLabel("reset"), { detail: "All settings" });
 }
 
 export function activate(host: SafelightAPI): void {

@@ -18,4 +18,5 @@ export function write(scope: ParamScope, next: Params, keys: readonly EditKey[])
 /** An undo step's label, the same for every step the extension makes. */
 export const stepLabel = (what: string): string => `${TITLE}: ${what}`;
 
-export const commit = (scope: ParamScope, what: string): void => scope.commit(stepLabel(what));
+export const commit = (scope: ParamScope, what: string, detail?: string): void =>
+  scope.commit(stepLabel(what), detail ? { detail } : undefined);

@@ -6,7 +6,7 @@
 
 import { INLINE_GLSL, PASS_GLSL, PASS_HELPERS, REGION_GLSL } from "./glsl";
 import { DEFAULT_PARAMS, KINDS, MAX_DRAWS, RANGES, drawCount } from "./model";
-import { DRAWS_KEY, EDIT_KEYS, LABELS, PASS_KEYS, STAGE_ID, bagValue, uniformParams, type EditKey } from "./params";
+import { DRAWS_KEY, EDIT_KEYS, KIND_LABELS, LABELS, PASS_KEYS, STAGE_ID, bagValue, uniformParams, type EditKey } from "./params";
 import type { ProcessingStageContribution, UniformDeclaration } from "./safelight";
 
 export const PRIORITY = 20;
@@ -14,7 +14,9 @@ export const PRIORITY = 20;
 const edit = (key: EditKey): UniformDeclaration => {
   const base = { key, default: bagValue(DEFAULT_PARAMS, key), label: LABELS[key] };
   if (key === "on") return { ...base, glslType: "bool" };
-  if (key === "kind") return { ...base, glslType: "float", range: { min: 0, max: KINDS.length - 1, step: 1 } };
+  if (key === "kind") {
+    return { ...base, glslType: "float", range: { min: 0, max: KINDS.length - 1, step: 1 }, display: { options: KINDS.map((k) => KIND_LABELS[k]) } };
+  }
   return { ...base, glslType: "float", range: { ...RANGES[key] } };
 };
 

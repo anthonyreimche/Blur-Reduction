@@ -135,12 +135,12 @@ function ne(e, t, n) {
 	};
 }
 var re = (e) => e.on && e.amount > 0 && h(e, 1) !== null;
-function ie(e) {
+function g(e) {
 	return re(e) ? Math.min(ne(e, 1, Infinity).total, r) : 0;
 }
 //#endregion
 //#region src/params.ts
-var g = "blur-reduction", _ = `${g}.deblur`, v = [
+var _ = "blur-reduction", v = `${_}.deblur`, y = [
 	"on",
 	"kind",
 	"streakLength",
@@ -150,7 +150,7 @@ var g = "blur-reduction", _ = `${g}.deblur`, v = [
 	"iterations",
 	"suppression",
 	"amount"
-], y = [
+], ie = [
 	"kind",
 	"streakLength",
 	"streakAngle",
@@ -168,59 +168,63 @@ var g = "blur-reduction", _ = `${g}.deblur`, v = [
 	iterations: "Iterations",
 	suppression: "Noise suppression",
 	amount: "Amount"
-}, ae = {
+}, S = {
+	motion: "Motion",
+	focus: "Focus",
+	gaussian: "Gaussian"
+}, C = {
 	focusRadius: "Radius",
 	gaussRadius: "Radius",
 	suppression: "Suppression"
-}, oe = /* @__PURE__ */ new Set([
+}, ae = /* @__PURE__ */ new Set([
 	"iterations",
 	"suppression",
 	"amount"
-]), S = (e) => `${_}.${e}`, C = (e) => typeof e == "number" && Number.isFinite(e);
-function w(e, n) {
+]), w = (e) => `${v}.${e}`, T = (e) => typeof e == "number" && Number.isFinite(e);
+function E(e, n) {
 	let { min: r, max: i } = t[e], a = Math.min(Math.max(n, r), i);
-	return oe.has(e) ? Math.round(a) : a;
+	return ae.has(e) ? Math.round(a) : a;
 }
-function se(e, n) {
+function oe(e, n) {
 	let { min: r, step: i } = t[e], a = (String(i).split(".")[1] ?? "").length;
 	return Number((Math.round((n - r) / i) * i + r).toFixed(a)) || 0;
 }
-function T(t) {
+function D(t) {
 	let r = { ...n };
-	for (let n of v) {
+	for (let n of y) {
 		let i = t(n);
-		if (n === "on") typeof i == "boolean" ? r.on = i : C(i) && (r.on = i >= .5);
-		else if (C(i)) n === "kind" ? r.kind = e[Math.min(Math.max(Math.round(i), 0), e.length - 1)] : r[n] = w(n, i);
+		if (n === "on") typeof i == "boolean" ? r.on = i : T(i) && (r.on = i >= .5);
+		else if (T(i)) n === "kind" ? r.kind = e[Math.min(Math.max(Math.round(i), 0), e.length - 1)] : r[n] = E(n, i);
 		else continue;
 	}
 	return r;
 }
-var E = (e) => T((t) => e[S(t)]), ce = (e) => T((t) => e[t]);
-function D(t, n) {
+var se = (e) => D((t) => e[w(t)]), ce = (e) => D((t) => e[t]);
+function O(t, n) {
 	return n === "kind" ? e.indexOf(t.kind) : t[n];
 }
-function O(e, t = v) {
+function k(e, t = y) {
 	let n = {};
-	for (let r of t) n[S(r)] = D(e, r);
+	for (let r of t) n[w(r)] = O(e, r);
 	return n;
 }
-var le = () => O(n), k = "Blur Reduction", A = (e) => E(e.getParams());
-function j(e, t, n) {
-	e.setParams(O(t, n));
+var le = () => k(n), A = "Blur Reduction", j = (e) => se(e.getParams());
+function M(e, t, n) {
+	e.setParams(k(t, n));
 }
-var M = (e) => `${k}: ${e}`, N = (e, t) => e.commit(M(t)), P, F;
+var N = (e) => `${A}: ${e}`, P = (e, t, n) => e.commit(N(t), n ? { detail: n } : void 0), F, I;
 function ue(e) {
-	F = e, P = e.react;
+	I = e, F = e.react;
 }
-var I = (e, t) => Math.round(e / t) * t || 0;
-function L(e, n, r, i) {
+var L = (e, t) => Math.round(e / t) * t || 0;
+function de(e, n, r, i) {
 	if (!(r > 0 && i > 0)) return null;
 	let a = (n.x - e.x) * r, o = (n.y - e.y) * i, s = Math.hypot(a, o);
 	if (!(s >= 1)) return null;
 	let c = Math.atan2(-o, a) * 180 / Math.PI;
 	return c > 90 ? c -= 180 : c <= -90 && (c += 180), {
-		streakLength: w("streakLength", I(s, t.streakLength.step)),
-		streakAngle: w("streakAngle", I(c, t.streakAngle.step))
+		streakLength: E("streakLength", L(s, t.streakLength.step)),
+		streakAngle: E("streakAngle", L(c, t.streakAngle.step))
 	};
 }
 //#endregion
@@ -232,29 +236,29 @@ function B(e) {
 }
 var V = (e) => (z.add(e), () => void z.delete(e));
 function H(e) {
-	B(e), F.develop.setCanvasTool({
-		overlay: pe,
+	B(e), I.develop.setCanvasTool({
+		overlay: me,
 		zoomable: !0,
 		onEscape: () => B(null)
 	});
 }
 function U(e) {
-	R && R.maskId === e && (B(null), F.develop.setCanvasTool(null));
+	R && R.maskId === e && (B(null), I.develop.setCanvasTool(null));
 }
 function W() {
 	R && B(null);
 }
-function de(e) {
-	return P.useSyncExternalStore(V, () => R !== null && R.maskId === e);
+function fe(e) {
+	return F.useSyncExternalStore(V, () => R !== null && R.maskId === e);
 }
-var fe = 4;
-function pe(e) {
-	let t = F.develop.useDevelopOverlay(), n = P.useRef(null), [r, i] = P.useState(null), a = (e) => F.develop.framePoint(e.currentTarget, e.clientX, e.clientY), o = (e, n) => {
+var pe = 4;
+function me(e) {
+	let t = I.develop.useDevelopOverlay(), n = F.useRef(null), [r, i] = F.useState(null), a = (e) => I.develop.framePoint(e.currentTarget, e.clientX, e.clientY), o = (e, n) => {
 		let r = R, i = t.toImage;
-		if (!r || !i || Math.hypot(n.x - e.x, n.y - e.y) < fe) return;
-		let { fullWidth: a, fullHeight: o } = F.stores.useDevelopStore.getState().sourceSize, s = L(i(e.x, e.y), i(n.x, n.y), a, o);
-		s && (j(r, {
-			...A(r),
+		if (!r || !i || Math.hypot(n.x - e.x, n.y - e.y) < pe) return;
+		let { fullWidth: a, fullHeight: o } = I.stores.useDevelopStore.getState().sourceSize, s = de(i(e.x, e.y), i(n.x, n.y), a, o);
+		s && (M(r, {
+			...j(r),
 			...s,
 			on: !0,
 			kind: "motion"
@@ -263,14 +267,14 @@ function pe(e) {
 			"kind",
 			"streakLength",
 			"streakAngle"
-		]), N(r, "trace streak"), U(r.maskId));
-	}, { HandleLine: s } = F.develop;
-	return /* @__PURE__ */ P.createElement("div", {
+		]), P(r, "trace streak", `${S.motion} · Length ${s.streakLength} · Angle ${s.streakAngle}`), U(r.maskId));
+	}, { HandleLine: s } = I.develop;
+	return /* @__PURE__ */ F.createElement("div", {
 		"data-trace-surface": "",
 		style: {
 			position: "absolute",
 			inset: 0,
-			cursor: F.cursors.resolve("crosshair"),
+			cursor: I.cursors.resolve("crosshair"),
 			pointerEvents: "auto",
 			touchAction: "none"
 		},
@@ -301,7 +305,7 @@ function pe(e) {
 		onPointerCancel: () => {
 			n.current = null, i(null);
 		}
-	}, r ? /* @__PURE__ */ P.createElement("svg", {
+	}, r ? /* @__PURE__ */ F.createElement("svg", {
 		width: "100%",
 		height: "100%",
 		style: {
@@ -310,86 +314,82 @@ function pe(e) {
 			overflow: "visible",
 			pointerEvents: "none"
 		}
-	}, /* @__PURE__ */ P.createElement(s, {
+	}, /* @__PURE__ */ F.createElement(s, {
 		from: r.from,
 		to: r.to
 	})) : null);
 }
 //#endregion
 //#region src/Panel.tsx
-var G = {
-	motion: "Motion",
-	focus: "Focus",
-	gaussian: "Gaussian"
-}, me = {
+var he = {
 	motion: "A streak: the camera or the subject moved during the exposure",
 	focus: "A disc: the photo is out of focus",
 	gaussian: "A soft, even blur, as from a weak lens or a soft filter"
-}, he = { suppression: "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail" }, ge = {
+}, ge = { suppression: "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail" }, _e = {
 	motion: ["streakLength", "streakAngle"],
 	focus: ["focusRadius"],
 	gaussian: ["gaussRadius"]
-}, _e = [
+}, ve = [
 	"iterations",
 	"suppression",
 	"amount"
 ];
-function K() {
-	let { Slider: r } = F.components, { Button: i, Section: a, SegmentedControl: o, Stack: s } = F.ui, c = F.develop.useParamScope(), l = F.develop.useCanvasToolHeld(), u = A(c);
-	P.useEffect(() => {
+function G() {
+	let { Slider: r } = I.components, { Button: i, Section: a, SegmentedControl: o, Stack: s } = I.ui, c = I.develop.useParamScope(), l = I.develop.useCanvasToolHeld(), u = j(c);
+	F.useEffect(() => {
 		l || W();
 	}, [l]);
 	let d = c.maskId;
-	P.useEffect(() => () => U(d), [d]);
-	let f = de(d) && l, p = (e) => {
+	F.useEffect(() => () => U(d), [d]);
+	let f = fe(d) && l, p = (e) => {
 		let i = t[e];
-		return /* @__PURE__ */ P.createElement(r, {
+		return /* @__PURE__ */ F.createElement(r, {
 			key: e,
-			label: ae[e] ?? x[e],
-			title: he[e],
-			value: se(e, u[e]),
+			label: C[e] ?? x[e],
+			title: ge[e],
+			value: oe(e, u[e]),
 			min: i.min,
 			max: i.max,
 			step: i.step,
 			defaultValue: n[e],
-			onChange: (t) => j(c, {
-				...A(c),
+			onChange: (t) => M(c, {
+				...j(c),
 				[e]: Math.min(Math.max(t, i.min), i.max)
 			}, [e]),
-			onCommit: () => N(c, x[e].toLowerCase())
+			onCommit: () => P(c, x[e].toLowerCase())
 		});
 	}, m = (e, t) => {
-		j(c, {
-			...A(c),
+		M(c, {
+			...j(c),
 			...e
-		}, Object.keys(e)), N(c, t);
+		}, Object.keys(e)), P(c, t);
 	};
-	return /* @__PURE__ */ P.createElement(s, {
+	return /* @__PURE__ */ F.createElement(s, {
 		gap: 4,
 		style: d === null ? { padding: 12 } : void 0
-	}, /* @__PURE__ */ P.createElement(s, { gap: 6 }, /* @__PURE__ */ P.createElement(o, {
+	}, /* @__PURE__ */ F.createElement(s, { gap: 6 }, /* @__PURE__ */ F.createElement(o, {
 		size: "sm",
 		value: u.kind,
 		options: e.map((e) => ({
 			value: e,
-			label: G[e],
-			title: me[e]
+			label: S[e],
+			title: he[e]
 		})),
 		onChange: (t) => {
 			let n = e.find((e) => e === t) ?? "motion";
-			n !== "motion" && U(d), m({ kind: n }, `${G[n].toLowerCase()} blur`);
+			n !== "motion" && U(d), m({ kind: n }, `${S[n].toLowerCase()} blur`);
 		}
-	}), /* @__PURE__ */ P.createElement(s, { gap: 2 }, ge[u.kind].map(p)), u.kind === "motion" ? /* @__PURE__ */ P.createElement(i, {
+	}), /* @__PURE__ */ F.createElement(s, { gap: 2 }, _e[u.kind].map(p)), u.kind === "motion" ? /* @__PURE__ */ F.createElement(i, {
 		size: "sm",
 		variant: "secondary",
 		active: f,
 		title: "Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.",
 		onClick: () => f ? U(d) : H(c)
-	}, "Trace streak") : null), /* @__PURE__ */ P.createElement(a, { title: "Restoration" }, /* @__PURE__ */ P.createElement(s, { gap: 2 }, _e.map(p))));
+	}, "Trace streak") : null), /* @__PURE__ */ F.createElement(a, { title: "Restoration" }, /* @__PURE__ */ F.createElement(s, { gap: 2 }, ve.map(p))));
 }
 //#endregion
 //#region src/glsl.ts
-function ve(e) {
+function K(e) {
 	let t = e.toPrecision(10);
 	if (/e/i.test(t)) {
 		let [e, n] = t.split(/e/i);
@@ -397,7 +397,7 @@ function ve(e) {
 	}
 	return t.includes(".") ? t.replace(/0+$/, "").replace(/\.$/, ".0") : `${t}.0`;
 }
-var q = ve, J = {
+var q = K, J = {
 	prep: 0,
 	convolve: 1,
 	multiply: 2,
@@ -710,7 +710,7 @@ if (draws > 0) {
 `, Q = (r) => {
 	let i = {
 		key: r,
-		default: D(n, r),
+		default: O(n, r),
 		label: x[r]
 	};
 	return r === "on" ? {
@@ -723,7 +723,8 @@ if (draws > 0) {
 			min: 0,
 			max: e.length - 1,
 			step: 1
-		}
+		},
+		display: { options: e.map((e) => S[e]) }
 	} : {
 		...i,
 		glslType: "float",
@@ -737,7 +738,7 @@ if (draws > 0) {
 };
 function Te() {
 	return {
-		id: _,
+		id: v,
 		name: "Blur Reduction",
 		phase: "scene-linear",
 		priority: 20,
@@ -747,7 +748,7 @@ function Te() {
 			primaries: "rec709"
 		},
 		glsl: Ce,
-		uniforms: [...v.map(Q), we],
+		uniforms: [...y.map(Q), we],
 		passes: [{
 			channels: 4,
 			glsl: xe,
@@ -757,25 +758,25 @@ function Te() {
 				key: b,
 				max: r
 			},
-			uniforms: y.map(Q)
+			uniforms: ie.map(Q)
 		}],
-		deriveUniforms: (e) => ({ [b]: ie(ce(e)) }),
+		deriveUniforms: (e) => ({ [b]: g(ce(e)) }),
 		dormantWhen: { [b]: 0 },
 		mask: { maskable: !0 }
 	};
 }
 //#endregion
 //#region src/index.tsx
-var $ = `${g}.panel`;
+var $ = `${_}.panel`;
 function Ee() {
-	let e = F.stores.useDevelopStore.getState();
-	e.setDynParams(le()), e.commitEdit(M("reset"));
+	let e = I.stores.useDevelopStore.getState();
+	e.setDynParams(le()), e.commitEdit(N("reset"), { detail: "All settings" });
 }
 function De(e) {
 	ue(e), e.registerProcessingStage(Te()), e.registerPanel({
 		id: $,
-		title: k,
-		component: K,
+		title: A,
+		component: G,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
@@ -784,10 +785,10 @@ function De(e) {
 		modules: ["develop"],
 		onReset: Ee,
 		mask: {
-			component: K,
-			owns: v.map(S)
+			component: G,
+			owns: y.map(w)
 		},
-		switch: { param: S("on") }
+		switch: { param: w("on") }
 	});
 }
 function Oe() {

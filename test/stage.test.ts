@@ -25,6 +25,11 @@ describe("the stage", () => {
     expect(PRIORITY).toBeLessThan(100);
   });
 
+  it("names the blur as the panel's segments do", () => {
+    const kind = stage.uniforms.find((u) => u.key === "kind");
+    expect(kind?.display).toEqual({ options: ["Motion", "Focus", "Gaussian"] });
+  });
+
   it("runs one four-channel pass for as many draws as the bag says", () => {
     expect(stage.passes).toHaveLength(1);
     expect(pass).toMatchObject({ channels: 4, iterations: { key: DRAWS_KEY, max: MAX_DRAWS }, region: REGION_GLSL });

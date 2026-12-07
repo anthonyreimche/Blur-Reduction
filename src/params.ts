@@ -3,7 +3,7 @@
 // count, `draws`, is a derived uniform the stage works out from the edit on
 // every frame (stage.ts), so no bag ever holds it.
 
-import { DEFAULT_PARAMS, KINDS, RANGES, type NumericKey, type Params } from "./model";
+import { DEFAULT_PARAMS, KINDS, RANGES, type Kind, type NumericKey, type Params } from "./model";
 import type { UniformValue } from "./safelight";
 
 export const EXT_ID = "blur-reduction";
@@ -28,6 +28,9 @@ export const LABELS: Record<EditKey, string> = {
   suppression: "Noise suppression",
   amount: "Amount",
 };
+
+/** The blurs' names as the panel's segments and History show them. */
+export const KIND_LABELS: Record<Kind, string> = { motion: "Motion", focus: "Focus", gaussian: "Gaussian" };
 
 /** The panel's short names, for core's one-line label column: one blur's
  *  controls show at a time, so its radii read short, and Noise suppression
