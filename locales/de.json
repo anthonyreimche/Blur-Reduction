@@ -1,0 +1,19 @@
+{
+  "Blur Reduction": "Unschärfereduzierung",
+  "Motion": "Bewegung",
+  "Focus": "Fokus",
+  "Gaussian": "Gauß",
+  "A streak: the camera or the subject moved during the exposure": "Ein Streifen: Kamera oder Motiv haben sich während der Belichtung bewegt",
+  "A disc: the photo is out of focus": "Eine Scheibe: Das Foto ist nicht scharf gestellt",
+  "A soft, even blur, as from a weak lens or a soft filter": "Eine weiche, gleichmäßige Unschärfe, wie von einem schwachen Objektiv oder einem Weichzeichnerfilter",
+  "Length": "Länge",
+  "Angle": "Winkel",
+  "Radius": "Radius",
+  "Iterations": "Durchläufe",
+  "Suppression": "Unterdrückung",
+  "Amount": "Stärke",
+  "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail": "Rauschunterdrückung: hält das Rauschen und die Überschwinger zurück, die die Wiederherstellung aufbaut, auf Kosten etwas feiner Details",
+  "Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.": "Ziehen Sie im Foto entlang eines Streifens von einem Ende zum anderen, um Länge und Winkel festzulegen. Esc bricht ab.",
+  "Trace streak": "Streifen nachziehen",
+  "Restoration": "Wiederherstellung"
+}

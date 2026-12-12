@@ -31,7 +31,7 @@ import { EXT_ID as EXTENSION_ID } from "../../src/params";
 /** The members of SafelightAPI this fake implements, typed against the real thing. */
 type FakeMembers = Pick<
   SafelightAPI,
-  "version" | "extensionId" | "react" | "registerPanel" | "registerProcessingStage" | "unregisterProcessingStage"
+  "version" | "extensionId" | "react" | "registerPanel" | "registerProcessingStage" | "unregisterProcessingStage" | "i18n"
 > & {
   components: Pick<SafelightAPI["components"], "Slider">;
   develop: Pick<SafelightAPI["develop"], "useParamScope" | "setCanvasTool" | "useCanvasToolHeld" | "useDevelopOverlay" | "framePoint" | "HandleLine">;
@@ -69,9 +69,24 @@ export interface Rig {
   tool(): CanvasTool | null;
   /** Another extension or core takes the canvas. */
   takeCanvas(): void;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
 
-export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWidth: 6000, fullHeight: 4000 }): Rig {
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+export function fakeApi(
+  initial: Record<string, unknown> = {},
+  source = { fullWidth: 6000, fullHeight: 4000 },
+  { language = "en", messages = {} as Record<string, string> } = {},
+): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
   const commits: string[] = [];
@@ -133,6 +148,13 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
     registerPanel: (c) => void panels.push(c),
     registerProcessingStage: (c) => void stages.push(c),
     unregisterProcessingStage: () => {},
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     components: { Slider },
     develop: {
       useParamScope,
@@ -164,6 +186,7 @@ export function fakeApi(initial: Record<string, unknown> = {}, source = { fullWi
       }),
     tool: () => canvas.getState().tool,
     takeCanvas: () => canvas.setState({ tool: null }),
+    asked,
   };
 }
 

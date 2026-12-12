@@ -36,6 +36,7 @@ export function BlurPanel() {
   const scope = api.develop.useParamScope();
   const held = api.develop.useCanvasToolHeld();
   const p = read(scope);
+  const t = api.i18n.useT();
 
   // Another tool or a picker took the canvas: the trace stands down.
   React.useEffect(() => {
@@ -51,14 +52,15 @@ export function BlurPanel() {
     return (
       <Slider
         key={key}
-        label={PANEL_LABELS[key] ?? LABELS[key]}
-        title={SLIDER_TIPS[key]}
+        label={t(PANEL_LABELS[key] ?? LABELS[key])}
+        title={SLIDER_TIPS[key] && t(SLIDER_TIPS[key])}
         value={shownValue(key, p[key])}
         min={range.min}
         max={range.max}
         step={range.step}
         defaultValue={DEFAULT_PARAMS[key]}
         onChange={(v) => write(scope, { ...read(scope), [key]: Math.min(Math.max(v, range.min), range.max) }, [key])}
+        // Undo's step names are stored with the edit, so they stay English.
         onCommit={() => commit(scope, LABELS[key].toLowerCase())}
       />
     );
@@ -76,7 +78,7 @@ export function BlurPanel() {
         <SegmentedControl
           size="sm"
           value={p.kind}
-          options={KINDS.map((k) => ({ value: k, label: KIND_LABELS[k], title: KIND_HINTS[k] }))}
+          options={KINDS.map((k) => ({ value: k, label: t(KIND_LABELS[k]), title: t(KIND_HINTS[k]) }))}
           onChange={(v) => {
             const kind = KINDS.find((k) => k === v) ?? "motion";
             if (kind !== "motion") disarmTrace(maskId);
@@ -89,14 +91,14 @@ export function BlurPanel() {
             size="sm"
             variant="secondary"
             active={tracing}
-            title="Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels."
+            title={t("Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.")}
             onClick={() => (tracing ? disarmTrace(maskId) : armTrace(scope))}
           >
-            Trace streak
+            {t("Trace streak")}
           </Button>
         ) : null}
       </Stack>
-      <Section title="Restoration">
+      <Section title={t("Restoration")}>
         <Stack gap={2}>{SHARED.map(slider)}</Stack>
       </Section>
     </Stack>

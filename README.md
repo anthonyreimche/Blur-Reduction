@@ -44,6 +44,10 @@ on a still background) can be fixed where it is: add Blur Reduction to a
 mask from the Masking panel's Adjust tab. Trace streak then sets that
 mask's blur.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel follows Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit.
+
 ## Tips
 
 - Find the blur's size on something small and bright: a highlight, a light,

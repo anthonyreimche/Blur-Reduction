@@ -1,0 +1,19 @@
+{
+  "Blur Reduction": "去模糊",
+  "Motion": "移動",
+  "Focus": "失焦",
+  "Gaussian": "高斯",
+  "A streak: the camera or the subject moved during the exposure": "拖影：曝光期間相機或主體發生了移動",
+  "A disc: the photo is out of focus": "圓斑：相片沒有對準焦點",
+  "A soft, even blur, as from a weak lens or a soft filter": "柔和均勻的模糊，如鏡頭銳利度不足或柔焦濾鏡造成的模糊",
+  "Length": "長度",
+  "Angle": "角度",
+  "Radius": "半徑",
+  "Iterations": "迭代次數",
+  "Suppression": "抑制",
+  "Amount": "數量",
+  "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail": "雜訊抑制：抑制復原過程中累積的雜訊和振鈴，但會損失一些細微細節",
+  "Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.": "在相片中沿拖影從一端拖曳到另一端，以設定其長度和角度。按 Esc 取消。",
+  "Trace streak": "描繪拖影",
+  "Restoration": "復原"
+}

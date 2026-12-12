@@ -1,0 +1,19 @@
+{
+  "Blur Reduction": "Réduction du flou",
+  "Motion": "Bougé",
+  "Focus": "Mise au point",
+  "Gaussian": "Gaussien",
+  "A streak: the camera or the subject moved during the exposure": "Une traînée : l'appareil ou le sujet a bougé pendant l'exposition",
+  "A disc: the photo is out of focus": "Un disque : la photo n'est pas au point",
+  "A soft, even blur, as from a weak lens or a soft filter": "Un flou doux et uniforme, comme celui d'un objectif peu piqué ou d'un filtre diffuseur",
+  "Length": "Longueur",
+  "Angle": "Angle",
+  "Radius": "Rayon",
+  "Iterations": "Itérations",
+  "Suppression": "Atténuation",
+  "Amount": "Quantité",
+  "Noise suppression: holds back the noise and ringing the restoration builds up, at some cost to fine detail": "Atténuation du bruit : retient le bruit et les halos que la restauration accumule, au prix d'un peu de détail fin",
+  "Drag along a streak in the photo, from one end to the other, to set its length and angle. Esc cancels.": "Faites glisser le long d'une traînée dans la photo, d'une extrémité à l'autre, pour définir sa longueur et son angle. Échap annule.",
+  "Trace streak": "Tracer la traînée",
+  "Restoration": "Restauration"
+}
